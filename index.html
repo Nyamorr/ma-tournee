@@ -70,7 +70,7 @@ textarea{min-height:70px;resize:vertical}
 .sugg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .sugg button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 11px;font-size:14px;white-space:nowrap}
 
-.num{display:flex;align-items:stretch;gap:6px}
+.num{display:flex;align-items:stretch;gap:6px;flex:none}
 .num input{width:84px;text-align:center;font-family:var(--f-display);font-size:28px;font-weight:700;padding:4px 6px;font-variant-numeric:tabular-nums}
 .step{min-width:48px;border:1px solid var(--line);background:var(--surface);border-radius:9px;font-family:var(--f-display);font-size:20px;font-weight:700}
 .step.main{background:var(--accent-soft);color:var(--accent);border-color:transparent}
@@ -80,6 +80,29 @@ textarea{min-height:70px;resize:vertical}
 .oc small{font-family:var(--f-body);font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;opacity:.8}
 .oc.wide{grid-column:1/-1}
 .oc:active{transform:scale(.98)}
+.goal{display:flex;gap:14px;align-items:center}
+.ring{width:84px;height:84px;flex:none}
+.ring text{font-family:var(--f-display);font-size:20px;font-weight:700;fill:var(--fg)}
+#goal-arc{transition:stroke-dasharray .6s ease}
+.goal-body{min-width:0;flex:1}
+.goal-title{font-family:var(--f-display);font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+.goal-sub{font-size:13px;color:var(--muted);margin-bottom:8px}
+.goal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.goal-stats div{background:var(--bg);border-radius:8px;padding:5px 6px;text-align:center;min-width:0}
+.goal-stats b{display:block;font-family:var(--f-display);font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.goal-stats span{font-size:11px;color:var(--muted)}
+.plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plan-title{font-family:var(--f-display);font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.plan-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.plan{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:300px;overflow-y:auto;padding:3px;border-radius:10px;background:var(--bg)}
+.side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.side-h{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;position:sticky;top:0;background:var(--bg);padding:4px 0;z-index:1}
+.tile{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-family:var(--f-display);font-size:19px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px;font-variant-numeric:tabular-nums}
+.tile[data-s]{background:var(--cb);color:var(--c);border-color:transparent}
+.tile.extra{border-style:dashed}
+.tile.cur{outline:3px solid var(--accent);outline-offset:1px}
+.tile small{font-family:var(--f-body);font-size:11px;font-weight:600;opacity:.85}
+.plan-empty{grid-column:1/-1;padding:18px 10px;text-align:center;color:var(--muted);font-size:14px}
 [data-s=absent]{--c:var(--s-absent);--cb:var(--s-absent-bg)}
 [data-s=refus]{--c:var(--s-refus);--cb:var(--s-refus-bg)}
 [data-s=pres]{--c:var(--s-pres);--cb:var(--s-pres-bg)}
@@ -174,37 +197,66 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--
 
   <!-- PORTE -->
   <section id="v-porte">
-    <h2>Porte en cours</h2>
+    <div class="card goal" style="margin-top:12px">
+      <svg class="ring" viewBox="0 0 80 80" role="img" aria-labelledby="goal-txt">
+        <circle cx="40" cy="40" r="32" fill="none" stroke="var(--line)" stroke-width="9"/>
+        <circle id="goal-arc" cx="40" cy="40" r="32" fill="none" stroke="var(--s-vente)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 201" transform="rotate(-90 40 40)"/>
+        <text id="goal-txt" x="40" y="46" text-anchor="middle">0/5</text>
+      </svg>
+      <div class="goal-body">
+        <div class="goal-title" id="goal-title">Ventes du jour</div>
+        <div class="goal-sub" id="goal-sub">Objectif : 5 ventes</div>
+        <div class="goal-stats" id="goal-stats"></div>
+      </div>
+    </div>
+
+    <h2>Rue en cours</h2>
     <div class="card stack">
       <div class="gps">
         <button class="gps-btn" id="locate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>Ma position</button>
         <span class="gps-msg" id="gps-msg">Remplit la rue, le numéro et la commune.</span>
       </div>
       <div class="sugg" id="sugg" hidden></div>
-      <div>
-        <label class="label" for="f-rue">Rue</label>
-        <input type="text" id="f-rue" list="dl-rues" placeholder="Rue Jean Jaurès" autocomplete="off">
-        <datalist id="dl-rues"></datalist>
-      </div>
       <div class="row">
-        <div>
-          <span class="label">Numéro</span>
-          <div class="num">
-            <button class="step" id="n-minus" aria-label="Numéro précédent">−</button>
-            <input type="text" id="f-num" inputmode="numeric" placeholder="1" aria-label="Numéro de la porte">
-            <button class="step main" id="n-plus" aria-label="Porte suivante">+2</button>
-          </div>
+        <div class="grow" style="flex:3">
+          <label class="label" for="f-rue">Rue</label>
+          <input type="text" id="f-rue" list="dl-rues" placeholder="Rue Jean Jaurès" autocomplete="off">
+          <datalist id="dl-rues"></datalist>
         </div>
-        <div class="grow">
+        <div class="grow" style="flex:2">
           <label class="label" for="f-ville">Commune</label>
           <input type="text" id="f-ville" list="dl-villes" placeholder="Nantes" autocomplete="off">
           <datalist id="dl-villes"></datalist>
         </div>
       </div>
+    </div>
+
+    <div class="card stack" style="margin-top:10px">
+      <div class="plan-head">
+        <div style="min-width:0">
+          <div class="plan-title" id="plan-title">Plan de la rue</div>
+          <div class="plan-count" id="plan-count"></div>
+        </div>
+        <button class="btn small ghost" id="add-open" aria-label="Ajouter un numéro absent du plan">+ Numéro</button>
+      </div>
+      <div class="row" id="add-row" hidden>
+        <input type="text" id="add-num" class="grow" placeholder="Ex. : 14 bis" aria-label="Numéro à ajouter">
+        <button class="btn small" id="add-ok">Ajouter</button>
+      </div>
+      <div class="plan" id="plan"></div>
+      <p class="note" id="plan-note" style="margin:0" hidden></p>
+      <div class="row" style="align-items:center">
+        <div class="num">
+          <button class="step" id="n-minus" aria-label="Porte précédente">‹</button>
+          <input type="text" id="f-num" inputmode="numeric" placeholder="1" aria-label="Numéro de la porte en cours">
+          <button class="step main" id="n-plus" aria-label="Porte suivante">›</button>
+        </div>
+        <span class="note grow" style="margin:0">Ou touche un numéro du plan.</span>
+      </div>
       <div>
         <span class="label">Après chaque porte</span>
         <div class="seg" style="margin:0" role="group" aria-label="Après chaque porte">
-          <button data-pas="2">Numéro +2</button><button data-pas="1">Numéro +1</button><button data-pas="gps">Relocaliser</button>
+          <button data-pas="side">Même trottoir</button><button data-pas="1">Porte suivante</button><button data-pas="gps">Relocaliser</button>
         </div>
       </div>
     </div>
@@ -322,7 +374,7 @@ const ls = {
 
 /* ---------- Storage (this phone only) ---------- */
 let visits = [];
-const DEFAULT_SETTINGS = { produits:["Fibre 500 Mb/s","Fibre 1 Gb/s","Fibre 2 Gb/s","Fibre + TV","Fibre + TV + Mobile"], codes:[], lastCode:"" };
+const DEFAULT_SETTINGS = { produits:["Fibre 500 Mb/s","Fibre 1 Gb/s","Fibre 2 Gb/s","Fibre + TV","Fibre + TV + Mobile"], codes:[], lastCode:"", objectif:5 };
 let settings = Object.assign({}, DEFAULT_SETTINGS, ls.get("mt.settings", {}));
 function persist(){ if(!ls.set("mt.visits", visits)) showToast("Mémoire pleine : fais une sauvegarde puis libère de l'espace."); }
 function setVisits(arr){ visits = arr.slice().sort((a,b)=>b.ts-a.ts); renderAll(); }
@@ -346,7 +398,9 @@ async function reverse(lat, lon){
   throw new Error("reseau");
 }
 function applyAddr(p){
-  fRue.value = p.street || p.name || ""; if(p.housenumber) fNum.value = p.housenumber; fVille.value = p.city || fVille.value; keepDraft();
+  fRue.value = p.street || p.name || ""; if(p.housenumber) fNum.value = normNum(p.housenumber); fVille.value = p.city || fVille.value; keepDraft();
+  pendingSid = p.id ? String(p.id).split("_").slice(0,2).join("_") : null;
+  loadPlan();
 }
 function locate(){
   if(locating) return;
@@ -378,20 +432,126 @@ function locate(){
 $("locate").onclick = locate;
 
 /* ---------- Porte ---------- */
-let pas = ls.get("mt.pas", 2);
-function setPas(p){ pas=p; ls.set("mt.pas",p);
-  document.querySelectorAll("[data-pas]").forEach(b=>b.classList.toggle("on", String(b.dataset.pas)===String(p)));
-  $("n-plus").textContent = "+"+(p===1?1:2); }
-document.querySelectorAll("[data-pas]").forEach(b=>b.onclick=()=>setPas(b.dataset.pas==="gps"?"gps":+b.dataset.pas));
+let pas = ls.get("mt.pas", "side");
+function setPas(p){ if(p===2||p==="2") p="side"; if(p===1) p="1"; pas=p; ls.set("mt.pas",p);
+  document.querySelectorAll("[data-pas]").forEach(b=>b.classList.toggle("on", b.dataset.pas===p)); }
+document.querySelectorAll("[data-pas]").forEach(b=>b.onclick=()=>setPas(b.dataset.pas));
 const draft = ls.get("mt.draft",{});
 fRue.value = draft.rue||""; fNum.value = draft.num||""; fVille.value = draft.ville||"";
 function keepDraft(){ ls.set("mt.draft",{rue:fRue.value,num:fNum.value,ville:fVille.value}); }
 [fRue,fNum,fVille].forEach(el=>el.addEventListener("input",keepDraft));
-function bump(d){ const m = String(fNum.value).match(/^(\d+)/); const n = m ? parseInt(m[1],10) : 0; fNum.value = Math.max(1, n + d); keepDraft(); }
-const stepSize = () => pas===1 ? 1 : 2;
-function next(){ if(pas==="gps") locate(); else bump(stepSize()); }
-$("n-plus").onclick=()=>bump(stepSize());
-$("n-minus").onclick=()=>bump(-stepSize());
+fNum.addEventListener("input",()=>renderPlan());
+let addrTimer;
+[fRue,fVille].forEach(el=>{
+  el.addEventListener("input",()=>{ pendingSid=null; clearTimeout(addrTimer); addrTimer=setTimeout(loadPlan, 900); });
+  el.addEventListener("change",()=>{ clearTimeout(addrTimer); loadPlan(); });
+});
+
+/* ---------- Plan de rue (numéros réels de la Base Adresse Nationale) ---------- */
+let pendingSid = null, plan = null, planReq = 0;
+let streets = ls.get("mt.streets", {});
+let extras = ls.get("mt.extraNums", {});
+function normNum(s){ return String(s||"").toLowerCase().replace(/\s+/g,"").replace(/^0+(?=\d)/,""); }
+const normTxt = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const streetKey = (rue,ville) => normTxt(rue)+"|"+normTxt(ville);
+const numVal = k => { const m = String(k).match(/^(\d+)/); return m ? +m[1] : 1e9; };
+const SUF = {"":0,a:1,b:1,bis:1,c:2,t:2,ter:2,d:3,q:3,quater:3,quinquies:4};
+const sufRank = k => { const s = String(k).replace(/^\d+/,""); return s in SUF ? SUF[s] : 9; };
+const sortNums = (a,b) => numVal(a)-numVal(b) || sufRank(a)-sufRank(b) || String(a).localeCompare(String(b));
+const numLabel = k => { const m = String(k).match(/^(\d+)(.*)$/); return m ? m[1]+(m[2]?" "+m[2]:"") : k; };
+
+async function fetchStreet(rue, ville, sid){
+  if(!sid){
+    const r = await fetch("https://data.geopf.fr/geocodage/search?q="+encodeURIComponent(rue+" "+ville)+"&index=address&type=street&limit=5");
+    if(!r.ok) throw new Error("reseau");
+    const ps = ((await r.json()).features||[]).map(f=>f.properties);
+    const wr = normTxt(rue), wc = normTxt(ville);
+    const cityOk = p => !wc || normTxt(p.city)===wc;
+    const f = ps.find(p=>normTxt(p.street||p.name)===wr && cityOk(p)) || ps.find(p=>cityOk(p) && (p.score||0)>=0.8);
+    if(!f) return null;
+    sid = String(f.id).split("_").slice(0,2).join("_");
+  }
+  const r2 = await fetch("https://plateforme.adresse.data.gouv.fr/lookup/"+encodeURIComponent(sid));
+  if(!r2.ok) throw new Error("reseau");
+  const v = await r2.json();
+  return { id:sid, nom:v.nomVoie||"", nums:(v.numeros||[]).map(n=>normNum(String(n.numero)+(n.suffixe||""))), ts:Date.now() };
+}
+async function loadPlan(){
+  const rue = fRue.value.trim(), ville = fVille.value.trim();
+  if(!rue){ plan = null; renderPlan(); return; }
+  const key = streetKey(rue, ville), cached = streets[key];
+  if(plan && plan.key===key && plan.status==="loading") return;
+  plan = { key, rue, ville, status: cached ? "ok" : "loading" };
+  renderPlan();
+  if(cached && Date.now()-cached.ts < 30*86400000 && !pendingSid) return;
+  const my = ++planReq;
+  try{
+    const res = await fetchStreet(rue, ville, pendingSid);
+    if(my!==planReq) return;
+    if(res && res.nums.length){
+      streets[key] = res;
+      const keys = Object.keys(streets);
+      if(keys.length>300) keys.sort((a,b)=>streets[a].ts-streets[b].ts).slice(0,keys.length-300).forEach(k=>delete streets[k]);
+      ls.set("mt.streets", streets); plan.status = "ok";
+    } else if(!cached) plan.status = "notfound";
+  }catch(e){ if(my!==planReq) return; if(!cached) plan.status = "offline"; }
+  pendingSid = null;
+  if(plan && plan.key===key) renderPlan();
+}
+function planData(){
+  if(!plan) return {list:[], last:{}, cnt:{}, ban:new Set(), done:0};
+  const ban = new Set(streets[plan.key] ? streets[plan.key].nums : []);
+  const set = new Set([...ban, ...(extras[plan.key]||[])]);
+  const last = {}, cnt = {};
+  visits.forEach(v=>{ if(streetKey(v.rue,v.ville)!==plan.key) return; const k = normNum(v.num); if(!k) return;
+    set.add(k); cnt[k]=(cnt[k]||0)+1; if(!last[k]) last[k]=v; });
+  const list = [...set].sort(sortNums);
+  return {list, last, cnt, ban, done: list.filter(k=>last[k]).length};
+}
+function renderPlan(){
+  const box = $("plan");
+  if(!plan){
+    $("plan-title").textContent = "Plan de la rue"; $("plan-count").textContent = "";
+    box.innerHTML = `<div class="plan-empty">Touche « Ma position » ou saisis une rue : ses vrais numéros s'affichent ici, côté impairs et côté pairs.</div>`;
+    $("plan-note").hidden = true; return;
+  }
+  const d = planData(), cur = normNum(fNum.value);
+  $("plan-title").textContent = (streets[plan.key] && streets[plan.key].nom) || plan.rue;
+  $("plan-count").textContent = d.list.length ? `${d.done} / ${d.list.length} portes faites`+(plan.ville?" · "+plan.ville:"") : (plan.ville||"");
+  const note = {loading:"Chargement des numéros de la rue…", notfound:"Rue introuvable dans la Base Adresse Nationale. Le plan montre seulement tes passages ; ajoute les numéros avec « + Numéro ».", offline:"Pas de réseau : le plan montre seulement tes passages. Les vrais numéros s'afficheront au retour du réseau."}[plan.status];
+  $("plan-note").hidden = !note; $("plan-note").textContent = note || "";
+  const tile = k => { const v = d.last[k];
+    return `<button class="tile${k===cur?" cur":""}${!d.ban.has(k)?" extra":""}" data-k="${esc(k)}"${v?` data-s="${esc(v.statut)}"`:""} aria-label="Numéro ${esc(numLabel(k))}${v?" : "+esc(S[v.statut]?S[v.statut].l:""):""}"><span>${esc(numLabel(k))}</span>${d.cnt[k]>1?`<small>×${d.cnt[k]}</small>`:""}</button>`; };
+  const odd = d.list.filter(k=>numVal(k)%2===1 || numVal(k)===1e9), even = d.list.filter(k=>numVal(k)%2===0);
+  box.innerHTML = d.list.length
+    ? `<div class="side"><div class="side-h">Impairs</div>${odd.map(tile).join("")}</div><div class="side"><div class="side-h">Pairs</div>${even.map(tile).join("")}</div>`
+    : `<div class="plan-empty">${plan.status==="loading"?"Chargement…":"Aucun numéro pour l'instant."}</div>`;
+  box.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{ fNum.value = b.dataset.k; keepDraft(); renderPlan(); });
+  const c = box.querySelector(".tile.cur");
+  if(c) box.scrollTop = Math.max(0, c.offsetTop - box.clientHeight/2 + c.offsetHeight/2);
+}
+function step(dir){
+  const d = planData(), cur = normNum(fNum.value);
+  if(!d.list.length){ const m = cur.match(/^(\d+)/); const n = m ? +m[1] : 0; fNum.value = Math.max(1, n + dir*(pas==="1"?1:2)); keepDraft(); renderPlan(); return true; }
+  const cv = numVal(cur);
+  const cand = d.list.filter(k => pas==="1" || cv===1e9 || numVal(k)%2===cv%2);
+  let i = cand.indexOf(cur), nk;
+  if(i>=0) nk = cand[i+dir];
+  else nk = dir>0 ? cand.find(k=>sortNums(k,cur)>0) : cand.slice().reverse().find(k=>sortNums(k,cur)<0);
+  if(!nk){ showToast(dir>0 ? "Fin du trottoir. Traverse ou change de rue." : "Début du trottoir."); return false; }
+  fNum.value = nk; keepDraft(); renderPlan(); return true;
+}
+function next(){ if(pas==="gps") locate(); else step(1); }
+$("n-plus").onclick=()=>step(1);
+$("n-minus").onclick=()=>step(-1);
+$("add-open").onclick=()=>{ $("add-row").hidden = !$("add-row").hidden; if(!$("add-row").hidden) $("add-num").focus(); };
+$("add-ok").onclick=()=>{
+  const k = normNum($("add-num").value);
+  if(!plan){ showToast("Indique d'abord la rue."); return; }
+  if(!/^\d+[a-z]*$/.test(k)){ showToast("Numéro non valide. Exemple : 14 ou 14bis."); return; }
+  extras[plan.key] = [...new Set([...(extras[plan.key]||[]), k])]; ls.set("mt.extraNums", extras);
+  $("add-num").value = ""; $("add-row").hidden = true; fNum.value = k; keepDraft(); renderPlan();
+};
 
 document.querySelectorAll(".oc").forEach(b=>b.addEventListener("click",()=>{
   const s = b.dataset.s;
@@ -411,6 +571,8 @@ function openSettings(){
     <form class="stack" id="stf">
       <div><label class="label" for="st-prod">Mes offres fibre (une par ligne)</label>
         <textarea id="st-prod" rows="6">${esc(settings.produits.join("\n"))}</textarea></div>
+      <div><label class="label" for="st-obj">Objectif de ventes par jour</label>
+        <input type="number" id="st-obj" inputmode="numeric" min="1" max="50" step="1" value="${esc(settings.objectif||5)}"></div>
       <div><label class="label" for="st-codes">Mes codes vendeur (un par ligne)</label>
         <textarea id="st-codes" rows="4" placeholder="Ex. : VD12345">${esc(settings.codes.join("\n"))}</textarea>
         <p class="note">Le dernier code utilisé est proposé par défaut à la vente suivante.</p></div>
@@ -419,6 +581,7 @@ function openSettings(){
     </form>`;
   const lines = id => [...new Set($(id).value.split("\n").map(s=>s.trim()).filter(Boolean))];
   $("stf").onsubmit = e=>{ e.preventDefault(); settings.produits = lines("st-prod"); settings.codes = lines("st-codes");
+    settings.objectif = Math.min(50, Math.max(1, Math.round(Number($("st-obj").value)||5)));
     if(!settings.codes.includes(settings.lastCode)) settings.lastCode = settings.codes[0]||"";
     saveSettings(); closeSheet(); showToast("Réglages enregistrés."); };
   $("st-cancel").onclick = closeSheet;
@@ -501,7 +664,7 @@ let tt;
 function showToast(msg, undo){
   const t=$("toast"); t.innerHTML = `<span>${esc(msg)}</span>`+(undo?`<button id="undo">Annuler</button>`:"");
   t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, 4500);
-  if(undo) $("undo").onclick=()=>{ remove(undo.id); fRue.value=undo.rue; fNum.value=undo.num; fVille.value=undo.ville; keepDraft(); t.hidden=true; };
+  if(undo) $("undo").onclick=()=>{ remove(undo.id); fRue.value=undo.rue; fNum.value=undo.num; fVille.value=undo.ville; keepDraft(); loadPlan(); renderPlan(); t.hidden=true; };
 }
 
 /* ---------- Rendering ---------- */
@@ -528,7 +691,17 @@ function bindItems(root){ root.querySelectorAll(".item[data-id]").forEach(b=>b.o
 function renderPorte(){
   const today = visits.filter(v=>dayKey(v.ts)===todayKey());
   $("doorsToday").innerHTML = today.length+"<small>portes aujourd'hui</small>";
-  const rec = visits.slice(0,6);
+  const obj = Math.max(1, Number(settings.objectif)||5);
+  const ventes = today.filter(v=>v.statut==="vente").length, open = today.filter(v=>OPEN(v.statut)).length;
+  const pres = today.filter(v=>v.statut==="pres"||v.statut==="vente").length;
+  $("goal-arc").setAttribute("stroke-dasharray", (Math.min(1, ventes/obj)*201).toFixed(1)+" 201");
+  $("goal-txt").textContent = ventes+"/"+obj;
+  $("goal-title").textContent = ventes>=obj ? "Objectif atteint" : "Ventes du jour";
+  $("goal-sub").textContent = ventes>=obj ? (ventes>obj ? "+"+(ventes-obj)+" au-dessus de l'objectif, bravo" : "Bravo, objectif de "+obj+" ventes atteint")
+    : "Encore "+(obj-ventes)+" vente"+(obj-ventes>1?"s":"")+" pour l'objectif de "+obj;
+  $("goal-stats").innerHTML = `<div><b>${today.length}</b><span>portes</span></div><div><b>${today.length?Math.round(open*100/today.length)+"%":"–"}</b><span>ouvertes</span></div><div><b>${pres}</b><span>présent.</span></div>`;
+  renderPlan();
+  const rec = visits.slice(0,4);
   $("recent").innerHTML = rec.length ? rec.map(v=>itemHTML(v)).join("")
     : `<div class="empty"><b>Aucune porte pour l'instant</b>Touche « Ma position » ou saisis la rue, puis le résultat. Les refus et l'absence s'enregistrent en un seul geste ; Vendu ouvre la fiche client.</div>`;
   bindItems($("recent"));
@@ -738,6 +911,7 @@ $("j-date").value = todayKey();
 setPas(pas);
 show(ls.get("mt.tab","porte"));
 setVisits(ls.get("mt.visits", []));
+loadPlan();
 if(!fRue.value) locate();
 
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
