@@ -95,6 +95,18 @@ textarea{min-height:70px;resize:vertical}
 .plan-title{font-family:var(--f-display);font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
 .plan-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .plan{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:300px;overflow-y:auto;padding:3px;border-radius:10px;background:var(--bg)}
+.oc .os{display:none}
+.plan-wrap{display:flex;gap:8px;align-items:stretch}
+.plan-wrap .plan{flex:1;min-width:0}
+#side-slot:empty{display:none}
+#side-slot{width:112px;flex:none;display:flex}
+.layout-side .plan{height:400px;max-height:none;gap:6px;align-content:start}
+.layout-side .tile{padding:7px 8px;font-size:18px}
+.outcomes.side{display:flex;flex-direction:column;gap:6px;width:100%}
+.outcomes.side .oc{flex:1;min-height:0;padding:6px 8px;font-size:16px;line-height:1.1;justify-content:center;border-radius:10px}
+.outcomes.side .oc[data-s=vente]{flex:1.5;font-size:20px}
+.outcomes.side .oc .ol,.outcomes.side .oc small{display:none}
+.outcomes.side .oc .os{display:block}
 .side{display:flex;flex-direction:column;gap:6px;min-width:0}
 .side-h{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;position:sticky;top:0;background:var(--bg);padding:4px 0;z-index:1}
 .tile{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-family:var(--f-display);font-size:19px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px;font-variant-numeric:tabular-nums}
@@ -244,7 +256,7 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--
         <input type="text" id="add-num" class="grow" placeholder="Ex. : 14 bis" aria-label="Numéro à ajouter">
         <button class="btn small" id="add-ok">Ajouter</button>
       </div>
-      <div class="plan" id="plan"></div>
+      <div class="plan-wrap" id="plan-wrap"><div class="plan" id="plan"></div><div id="side-slot"></div></div>
       <p class="note" id="plan-note" style="margin:0" hidden></p>
       <div class="row" style="align-items:center">
         <div class="num">
@@ -262,14 +274,14 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--
       </div>
     </div>
 
-    <h2>Résultat</h2>
-    <div class="outcomes">
-      <button class="oc" data-s="absent">Absent<small>Un geste, porte suivante</small></button>
-      <button class="oc" data-s="refus">Pas intéressé<small>Un geste, porte suivante</small></button>
-      <button class="oc wide" data-s="free">Déjà chez Free<small>Déjà client · un geste, porte suivante</small></button>
-      <button class="oc wide" data-s="pres">Pas intéressé après présentation<small>A écouté l'offre puis refusé · un geste, porte suivante</small></button>
-      <button class="oc wide" data-s="vente">Vendu<small>Offre, code vendeur, client</small></button>
-    </div>
+    <h2 id="res-h">Résultat</h2>
+    <div id="bottom-slot"><div class="outcomes" id="outcomes">
+      <button class="oc" data-s="absent"><span class="ol">Absent</span><span class="os">Absent</span><small>Un geste, porte suivante</small></button>
+      <button class="oc" data-s="refus"><span class="ol">Pas intéressé</span><span class="os">Pas intéressé</span><small>Un geste, porte suivante</small></button>
+      <button class="oc wide" data-s="free"><span class="ol">Déjà chez Free</span><span class="os">Déjà Free</span><small>Déjà client · un geste, porte suivante</small></button>
+      <button class="oc wide" data-s="pres"><span class="ol">Pas intéressé après présentation</span><span class="os">Refus après prés.</span><small>A écouté l'offre puis refusé · un geste, porte suivante</small></button>
+      <button class="oc wide" data-s="vente"><span class="ol">Vendu</span><span class="os">Vendu</span><small>Offre, code vendeur, client</small></button>
+    </div></div>
 
     <h2>Dernières portes</h2>
     <div class="list" id="recent"></div>
@@ -573,6 +585,8 @@ function openSettings(){
     <form class="stack" id="stf">
       <div><label class="label" for="st-prod">Mes offres fibre (une par ligne)</label>
         <textarea id="st-prod" rows="6">${esc(settings.produits.join("\n"))}</textarea></div>
+      <div><label class="label" for="st-layout">Boutons de résultat</label>
+        <select id="st-layout"><option value="side" ${settings.layout!=="bottom"?"selected":""}>À côté du plan de rue</option><option value="bottom" ${settings.layout==="bottom"?"selected":""}>En dessous du plan de rue</option></select></div>
       <div><label class="label" for="st-obj">Objectif de ventes par jour</label>
         <input type="number" id="st-obj" inputmode="numeric" min="1" max="50" step="1" value="${esc(settings.objectif||5)}"></div>
       <div><label class="label" for="st-codes">Mes codes vendeur (un par ligne)</label>
@@ -584,6 +598,7 @@ function openSettings(){
   const lines = id => [...new Set($(id).value.split("\n").map(s=>s.trim()).filter(Boolean))];
   $("stf").onsubmit = e=>{ e.preventDefault(); settings.produits = lines("st-prod"); settings.codes = lines("st-codes");
     settings.objectif = Math.min(50, Math.max(1, Math.round(Number($("st-obj").value)||5)));
+    settings.layout = $("st-layout").value; applyLayout();
     if(!settings.codes.includes(settings.lastCode)) settings.lastCode = settings.codes[0]||"";
     saveSettings(); closeSheet(); showToast("Réglages enregistrés."); };
   $("st-cancel").onclick = closeSheet;
@@ -912,6 +927,14 @@ function renderAll(){ renderPorte(); renderJournal(); renderRepasser(); renderCl
 $("today").textContent = new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 $("j-date").value = todayKey();
 setPas(pas);
+function applyLayout(){
+  const side = settings.layout !== "bottom", oc = $("outcomes");
+  (side ? $("side-slot") : $("bottom-slot")).appendChild(oc);
+  oc.classList.toggle("side", side);
+  $("plan-wrap").classList.toggle("layout-side", side);
+  $("res-h").hidden = side;
+}
+applyLayout();
 show(ls.get("mt.tab","porte"));
 setVisits(ls.get("mt.visits", []));
 loadPlan();

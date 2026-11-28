@@ -1,6 +1,6 @@
 // Ma Tournée : garde l'appli disponible sans réseau.
 // Change VERSION à chaque mise à jour des fichiers pour que les téléphones la récupèrent.
-const VERSION = "ma-tournee-v3";
+const VERSION = "ma-tournee-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
