@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ma Tournée</title>
-<meta name="theme-color" content="#1d3c8f">
+<meta name="theme-color" content="#c8102e">
 <meta name="description" content="Carnet de prospection fibre en porte-à-porte">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,8 +13,8 @@
 /* Layout: one-thumb phone app. Enamel street-plate header, single column, fixed bottom tab bar. */
 :root{
   --bg:#eef1f6; --surface:#ffffff; --fg:#141a2b; --muted:#5b6478; --line:#d5dbe6;
-  --plate:#1d3c8f; --plate-fg:#ffffff; --plate-rim:#2f7a4a;
-  --accent:#1d3c8f; --accent-soft:#e3e9f8;
+  --plate:#c8102e; --plate-fg:#ffffff; --plate-rim:rgba(255,255,255,.55);
+  --accent:#c8102e; --accent-soft:#fbe4e7;
   --s-absent:#7a8296; --s-refus:#c0392b; --s-pres:#b7791f; --s-vente:#23824a; --s-old:#2463c7; --s-free:#6d3fc0;
   --s-absent-bg:#eceef3; --s-refus-bg:#fbe8e6; --s-pres-bg:#fbf1dc; --s-vente-bg:#e0f3e7; --s-old-bg:#e2ecfb; --s-free-bg:#efe8fb;
   --shadow:0 1px 2px rgba(20,26,43,.08),0 4px 14px rgba(20,26,43,.06);
@@ -24,8 +24,8 @@
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0f1320; --surface:#181e2f; --fg:#e8ecf5; --muted:#9aa3b8; --line:#2a3249;
-  --plate:#2346a8; --plate-fg:#ffffff; --plate-rim:#3c9a5f;
-  --accent:#7ea2ff; --accent-soft:#1f2a4a;
+  --plate:#b0102a; --plate-fg:#ffffff; --plate-rim:rgba(255,255,255,.45);
+  --accent:#ff6b7d; --accent-soft:#3d1a21;
   --s-absent:#a3abbe; --s-refus:#f0796b; --s-pres:#e7b04f; --s-vente:#5fcf8c; --s-old:#79a8ff; --s-free:#b89cf5;
   --s-absent-bg:#232a3d; --s-refus-bg:#3a1f22; --s-pres-bg:#3a2f18; --s-vente-bg:#16362a; --s-old-bg:#1b2b4a; --s-free-bg:#2c2147;
   --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
@@ -112,7 +112,7 @@ textarea{min-height:70px;resize:vertical}
 .tile{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-family:var(--f-display);font-size:19px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px;font-variant-numeric:tabular-nums}
 .tile[data-s]{background:var(--cb);color:var(--c);border-color:transparent}
 .tile.extra{border-style:dashed}
-.tile.cur{outline:3px solid var(--accent);outline-offset:1px}
+.tile.cur{outline:3px solid var(--fg);outline-offset:1px}
 .tile small{font-family:var(--f-body);font-size:11px;font-weight:600;opacity:.85}
 .plan-empty{grid-column:1/-1;padding:18px 10px;text-align:center;color:var(--muted);font-size:14px}
 [data-s=absent]{--c:var(--s-absent);--cb:var(--s-absent-bg)}
